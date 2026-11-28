@@ -1,0 +1,7 @@
+ausgabe/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+veroeffentlichungen.jsonl
+eigene_trades*.json

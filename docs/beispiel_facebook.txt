@@ -1,0 +1,49 @@
+📈 NVIDIA schließt über der 15-Tage-Marke – und das Volumen zieht mit. Startsignal oder Falle?
+
+———————————
+📊 𝗗𝗜𝗘 𝗭𝗔𝗛𝗟𝗘𝗡 (Schluss 02.10.2026)
+• Kurs: 233,95 USD
+• 200-Tage-Linie: 200,71 USD → Aufwärtstrend ✅ intakt
+• Relative Stärke: +15 % gegenüber dem S&P 500 (6 Monate)
+• Abstand zum 52-Wochen-Hoch: -1,7 %
+• Volumen heute: 107 % vom Durchschnitt (28 Tage)
+• Schwankung: 39 % pro Jahr (annualisiert)
+
+🧭 𝗨𝗡𝗦𝗘𝗥 𝗦𝗖𝗢𝗥𝗘: 𝟴𝟯/100 (stark)
+👉 Trend, relative Stärke, Volumen und Ruhe des Kursverlaufs – jede Säule offen gerechnet.
+
+🎯 𝗗𝗜𝗘 𝗠𝗔𝗥𝗞𝗘𝗡
+• Ausbruchsmarke (Hoch der letzten 15 Tage): 233,21 USD
+• Trend-Grenze (200-Tage-Linie): 200,71 USD
+• Typische Tagesbewegung (ATR): 5,15 USD
+
+🔮 𝗦𝗭𝗘𝗡𝗔𝗥𝗜𝗘𝗡 (ca. 3 Monate, Rechenmodell ohne Richtungsannahme)
+🟢 Bull: über 290,60 USD – in 1 von 10 simulierten Verläufen
+👉 Trend setzt sich fort, neue Hochs mit Volumen.
+🟡 Base: um 227,86 USD – der mittlere Verlauf
+👉 Seitwärts, ohne klare Richtung.
+🔴 Bear: unter 178,91 USD – in 1 von 10 simulierten Verläufen
+👉 Ausbruch scheitert oder der Gesamtmarkt dreht.
+
+✅ 𝗪𝗔𝗦 𝗗𝗔𝗙Ü𝗥 𝗦𝗣𝗥𝗜𝗖𝗛𝗧
+• Intakter Aufwärtstrend: Kurs über der steigenden 200-Tage-Linie
+• Stärker als der Markt: +15 Prozentpunkte in 6 Monaten
+• Notiert nahe am 52-Wochen-Hoch (wenig Verkäufer über dem Kurs)
+
+⚠️ 𝗪𝗔𝗦 𝗗𝗔𝗚𝗘𝗚𝗘𝗡 𝗦𝗣𝗥𝗜𝗖𝗛𝗧
+• Fundamentaldaten in dieser Auswertung nicht enthalten (nur Kursdaten)
+• Grundrate des Systems: rund 21 % Treffer - die meisten Einzeltrades enden am Stop; der Gewinn kommt aus wenigen großen Läufen
+
+📌 𝗡𝗜𝗖𝗛𝗧 𝗩𝗘𝗥𝗚𝗘𝗦𝗦𝗘𝗡
+Die Szenarien sind keine Kursziele, sondern eine Bandbreite aus der bisherigen Schwankung. Ein Trendfolge-System verliert die Mehrzahl seiner Einzeltrades – der Ertrag kommt aus wenigen großen Läufen. Quartalszahlen können jeden Chart über Nacht entwerten.
+———————————
+ℹ️ Ersteller: Günter Kohlhofer, privater Marktbeobachter, kein Finanzdienstleister (Trading Radar Austria).
+🔎 Der Ersteller hält KEINE Position in diesem Wert. Sonstige Interessenkonflikte: keine.
+🕒 Erstellt und erstmals veröffentlicht: 28.11.2026, 00:24 MEZ. Kursdaten: Schluss vom 02.10.2026.
+📐 Methode: regelbasierte Trend-Analyse (200-Tage-Linie, 15-Tage-Hoch, Volumen) und Simulation der Schwankung ohne Richtungsannahme; Kursmarken sind Rechenergebnisse, keine Kursziele. Details: github.com/<benutzer>/aktien-kompass#methodik
+⏳ Zeithorizont: ca. 3 Monate. Aktualisierung: keine regelmäßige Aktualisierung geplant. Frühere Analysen zu diesem Wert (12 Monate): keine.
+⚠️ Persönliche Markteinschätzung, keine Anlageberatung und keine Aufforderung zum Kauf oder Verkauf. Aktien schwanken stark, Hebelprodukte können zum Totalverlust führen. Vergangene Entwicklungen sind kein verlässlicher Indikator für die Zukunft.
+
+📰 Quellen: Kursdaten Yahoo Finance (verzögert); eigene Berechnung (Aktien-Kompass).
+
+#Aktien #Börse #Trading #Österreich
