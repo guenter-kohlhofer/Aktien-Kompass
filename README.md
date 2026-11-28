@@ -11,7 +11,7 @@ EU-Offenlegungspflichten. **Gepostet wird nie automatisch.**
 ![Dashboard](docs/bilder/dashboard.png)
 
 > **English abstract:** A deterministic stock-rating tool built on a documented swing-trading
-> rule set: a transparent 0–100 score, hard rule gates, risk-based position sizing, entry
+> rule set: a Weinstein trend phase (1–4) plus a transparent 0–10 strength rating, hard rule gates, risk-based position sizing, entry
 > variants, and bull/base/bear scenarios from a drift-free block bootstrap. A publishing module
 > turns an analysis into ready-to-post texts and a graphic and checks them against the EU Market
 > Abuse Regulation's disclosure rules for investment recommendations (MAR Art. 20, Delegated
@@ -23,7 +23,7 @@ EU-Offenlegungspflichten. **Gepostet wird nie automatisch.**
 
 | Schritt | Frage | Ergebnis |
 |---|---|---|
-| **1 · Score** | Wie gut ist die Aktie im Vergleich? | 0–100 aus fünf offen gerechneten Säulen |
+| **1 · Phase und Stärke** | Wo im Trend steht die Aktie, und wie gut? | Phase 1–4 (Boden, Aufwärts, Gipfel, Abwärts) und Stärke 0–10 |
 | **2 · Gates** | Erlaubt das Regelwerk überhaupt einen Einstieg? | ✓ / ✕ / ? je Regel und ein klarer Status |
 | **3 · Einstieg** | Wo und wie? | bis zu vier Varianten, als „gemessen" oder „ungemessen" markiert |
 | **4 · Risiko** | Wie viel, und was kostet der Fehler? | Stückzahl, Einsatz, Risiko in Euro, CRV, alle Deckel |
@@ -31,7 +31,20 @@ EU-Offenlegungspflichten. **Gepostet wird nie automatisch.**
 | **6 · Argumente** | Was spricht dafür, was dagegen? | automatisch erzeugte Pro- und Contra-Liste |
 | **7 · Beitrag** | Wie teile ich die Analyse rechtssicher? | Texte für vier Kanäle, Grafik, Prüfprotokoll, Freigabe-Liste |
 
-### Score: fünf Säulen, nichts geschätzt
+### Phase: wo im Trend steht die Aktie?
+
+Nach Stan Weinstein durchläuft jede Aktie vier Phasen. Der Aktien-Kompass ordnet sie mit zwei
+Fragen zu: Liegt der Kurs über der 200-Tage-Linie? Steigt die Linie (Vergleich mit vor 20 Tagen)?
+
+| | Linie steigt | Linie fällt |
+|---|---|---|
+| **Kurs darüber** | **2 · Aufwärts** (einzige handelbare Phase) | **1 · Boden** |
+| **Kurs darunter** | **3 · Gipfel** | **4 · Abwärts** |
+
+Phase 2 ist exakt die Trendregel des Regelwerks (Stage 2), es gibt keine zweite Definition.
+Der Chart zeigt die Phase zusätzlich als farbiges Band für jeden Tag.
+
+### Stärke: fünf Säulen, nichts geschätzt
 
 | Säule | Gewicht | Gemessen an |
 |---|---|---|
@@ -44,14 +57,14 @@ EU-Offenlegungspflichten. **Gepostet wird nie automatisch.**
 Fehlt eine Säule (z. B. Fundamentaldaten offline), wird sie **nicht geschätzt**, sondern
 herausgenommen und die übrigen Gewichte werden hochgerechnet. Das Dashboard zeigt das an.
 
-**Der Score ist eine Rangliste, kein Kaufsignal.** Ob ein Einstieg in Frage kommt, entscheiden
+Die Stärke wird von 0 bis 10 angegeben. **Sie ist eine Rangliste, kein Kaufsignal.** Ob ein Einstieg in Frage kommt, entscheiden
 allein die Gates.
 
 ### Gates: die harten Regeln
 
 | Regel | Bedingung |
 |---|---|
-| Stage 2 | Kurs über der 200-Tage-Linie **und** diese steigt |
+| Phase 2 | Kurs über der 200-Tage-Linie **und** diese steigt (Stage 2) |
 | Auslöser | Tagesschluss über dem Hoch der letzten 15 Handelstage |
 | Volumen-Gate | Tagesvolumen ≥ 100 % des 28-Tage-Schnitts (die Regel mit dem am besten belegten Eigenwert) |
 | Earnings-Sperre | keine Neueröffnung kurz vor Quartalszahlen; ohne Termin: „offen, prüfen" |
@@ -92,10 +105,10 @@ python -m aktien_kompass beitrag NVDA --ersteller "Vorname Nachname" --position 
 
 erzeugt einen Ordner `ausgabe/beitraege/JJJJ-MM-TT_NVDA/` mit
 
-- `facebook.txt`: Hook, Zahlen, Score, Marken, Szenarien 🟢🟡🔴, Pro/Contra, Offenlegung, Quellen
+- `facebook.txt`: Hook, Zahlen, Phase und Stärke, Marken, Szenarien 🟢🟡🔴, Pro/Contra, Offenlegung, Quellen
 - `instagram.txt`, `x.txt` (Thread), `linkedin.txt`
 - `hook_varianten.txt`: drei Einstiege zur Auswahl
-- `grafik.png`: 1080 × 1350, dunkles Design mit Kursverlauf im Hintergrund
+- `grafik.png`: 1080 × 1350, dunkles Design mit Phasen-Leiste, Stärke und Kursverlauf im Hintergrund
 - `FREIGABE.txt`: Ergebnis der automatischen Prüfung und die Punkte, die ein Mensch bestätigen muss
 
 Beispiel: [docs/beispiel_facebook.txt](docs/beispiel_facebook.txt) und
@@ -140,7 +153,7 @@ flowchart LR
     end
     subgraph Rechnen [Deterministisch - Python]
         Q --> K[indikatoren.py]
-        K --> S[bewertung.py<br/>Score + Gates]
+        K --> S[bewertung.py<br/>Phase, Stärke, Gates]
         K --> E[einstieg.py]
         E --> R[risiko.py]
         K --> SZ[szenarien.py<br/>Block-Bootstrap]
@@ -156,7 +169,7 @@ flowchart LR
 |---|---|
 | `daten.py` | Datenquellen (yfinance live, CSV offline), Wechselkurse |
 | `indikatoren.py` | SMA, EMA, ATR, Schwankung, Auslöser, Volumen, relative Stärke |
-| `bewertung.py` | Score-Säulen, Gates, Status, Pro/Contra |
+| `bewertung.py` | Phase, Stärke-Säulen, Gates, Status, Pro/Contra |
 | `einstieg.py` | Einstiegsvarianten mit Stop und Größe |
 | `risiko.py` | Positionsgröße, CRV, Konzentration, KO-Abstand, Heat, zweite Tranche |
 | `szenarien.py` | Bull/Base/Bear, Stop-Quote, Fächer für den Chart |

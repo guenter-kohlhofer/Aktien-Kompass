@@ -13,7 +13,7 @@ Meinung zum aktuellen oder künftigen Wert oder Kurs**. Laut ESMA (Warnung vom 0
 schützt weder einfache Sprache noch der Zusatz „nur zu Bildungszwecken" vor dieser Einstufung.
 Schon „Ich werde Aktien von X kaufen" gilt als indirekte Empfehlung.
 
-Ein Beitrag mit Kursmarken, Szenarien und einem Score fällt damit unter die Regeln.
+Ein Beitrag mit Kursmarken, Szenarien und einer Einstufung (Phase, Stärke) fällt damit unter die Regeln.
 
 ## 2 · „Experte" oder nicht?
 
@@ -28,7 +28,7 @@ strengeren Fall aus.**
 | Pflicht | Rechtsgrundlage | Umsetzung im Werkzeug |
 |---|---|---|
 | Identität: Name und Funktion der erstellenden Person | VO 2016/958 Art. 2 | Zeile „Ersteller" |
-| Fakten klar von Meinung und Schätzung trennen | Art. 3 Abs. 1 lit. a | Abschnitte „Zahlen" gegen „Score/Szenarien" |
+| Fakten klar von Meinung und Schätzung trennen | Art. 3 Abs. 1 lit. a | Abschnitte „Zahlen" gegen „Phase/Stärke/Szenarien" |
 | alle wesentlichen Quellen | Art. 3 Abs. 1 lit. b | Quellenzeile am Ende |
 | Prognosen und Kursmarken kennzeichnen, Annahmen nennen | Art. 3 Abs. 1 lit. d | „Rechenmodell ohne Richtungsannahme, keine Kursziele" |
 | Datum und Uhrzeit der Fertigstellung | Art. 3 Abs. 1 lit. e | Zeitstempel MEZ/MESZ |

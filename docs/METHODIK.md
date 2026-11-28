@@ -15,7 +15,7 @@ eines Trades).
 |---|---|---|
 | Volumen-Gate | ≥ 100 % des 28-Tage-Schnitts | einzige Auswahlregel mit eigenständig belegtem Nutzen: +0,061 R je Trade, Intervall über null (1.709 Trades) |
 | Stop | Einstieg − 2,0 × ATR14 | Optimum der getesteten Abstände: Ø +0,073 R statt +0,061 R bei 1,75 × ATR, Trefferquote 40 → 44 % |
-| Stage 2 | Kurs über steigender 200-Tage-Linie | ersetzt EMA-Stapel und RSL27: beide filterten fast nichts (RSL27: 3 von 1.524 Signalen) und kosteten Durchsatz; ohne sie +14 % Trades und +10 % Erwartungswert |
+| Stage 2 (Phase 2) | Kurs über steigender 200-Tage-Linie | ersetzt EMA-Stapel und RSL27: beide filterten fast nichts (RSL27: 3 von 1.524 Signalen) und kosteten Durchsatz; ohne sie +14 % Trades und +10 % Erwartungswert |
 | Chase-Grenze | gestrichen | eine Grenze für „zu weit gelaufen" kostete 24 % der Trades und 70 % des Erwartungswerts |
 | Halten | bis Stop oder 250 Handelstage, kein Zielkurs | in 30 dokumentierten Ausstiegen gab es null Zielkurs-Ausstiege; ohne Trail 2,55 statt 1,40 R je Kapital-Slot und Jahr (2023–26) bzw. 1,90 statt 1,19 (2016–23) |
 | Risiko je Trade | 2,5 % | unter einem Viertel-Kelly von ~4 %, Ruin-Deckel 5 % |
@@ -34,7 +34,9 @@ eines Trades).
 
 ## Was das Werkzeug zusätzlich macht (ungemessen, als Information markiert)
 
-- **Score:** eine Rangliste zum schnellen Vergleich. Gewichte sind gesetzt, nicht optimiert.
+- **Phase 1, 3 und 4:** beschreibende Einordnung nach Weinstein (Kurs zur 200-Tage-Linie × Richtung
+  der Linie). Gemessen ist nur Phase 2 als Trendregel; die übrigen Phasen sind Information.
+- **Stärke 0–10:** eine Rangliste zum schnellen Vergleich. Gewichte sind gesetzt, nicht optimiert.
 - **Einstieg am Rücksetzer zur 20-Tage-Linie:** im Dashboard als „ungemessen" gekennzeichnet.
 - **Szenarien:** reine Schwankungs-Simulation ohne Richtung. Sie beschreiben, was die bisherige
   Schwankung zulässt, nicht was passieren wird.

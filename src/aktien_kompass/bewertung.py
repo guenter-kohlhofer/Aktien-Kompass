@@ -1,11 +1,15 @@
-"""Bewertung: ein nachvollziehbarer Score (0-100), die Regel-Pruefungen
-(Gates) und automatisch erzeugte Pro- und Gegenargumente.
+"""Bewertung nach dem Phasen-Modell, die Regel-Pruefungen (Gates) und
+automatisch erzeugte Pro- und Gegenargumente.
 
 Wichtig fuer das Verstaendnis:
-* Der **Score** beschreibt die Qualitaet einer Aktie (Trend, Staerke, Volumen,
-  Ruhe, Fundament). Er ist eine Rangliste, kein Kaufsignal.
+* Die **Phase** (1 Boden, 2 Aufwaerts, 3 Gipfel, 4 Abwaerts) sagt, in welchem
+  Abschnitt ihres Trends eine Aktie steht (nach Stan Weinstein, vereinfacht auf
+  die 200-Tage-Linie). Nur Phase 2 ist nach dem Regelwerk handelbar.
+* Die **Staerke** (0 bis 10) sagt, wie gut die Aktie innerhalb ihrer Phase
+  dasteht. Sie wird aus fuenf offen gerechneten Saeulen gebildet und ist eine
+  Rangliste, kein Kaufsignal.
 * Die **Gates** sind die harten Regeln des Regelwerks. Nur sie entscheiden,
-  ob ueberhaupt ein Einstieg in Frage kommt. Ein hoher Score ersetzt kein Gate.
+  ob ueberhaupt ein Einstieg in Frage kommt. Hohe Staerke ersetzt kein Gate.
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ from .indikatoren import clip01
 GEWICHTE = {"trend": 30, "staerke": 25, "volumen": 15, "ruhe": 15, "fundament": 15}
 
 SAEULEN_TEXT = {
-    "trend": "Trend (Stage 2: Kurs über steigender 200-Tage-Linie)",
+    "trend": "Trend (Kurs über steigender 200-Tage-Linie, 50-Tage-Linie, Steigung)",
     "staerke": "Relative Stärke (gegenüber dem Markt, Nähe zum Jahreshoch)",
     "volumen": "Volumen (kauft oder verkauft das große Geld?)",
     "ruhe": "Ruhe (Schwankung und groesster Rückgang im letzten Jahr)",
@@ -74,23 +78,43 @@ def saeulen(k: dict, stamm) -> dict:
     return {"trend": trend, "staerke": staerke, "volumen": volumen, "ruhe": ruhe, "fundament": fundament}
 
 
-def gesamtscore(s: dict) -> tuple[float, list[str]]:
-    """Gesamtscore 0-100. Saeulen ohne Daten werden nicht geschaetzt, sondern
-    herausgenommen; die uebrigen Gewichte werden hochgerechnet."""
+PHASEN = {
+    1: ("Boden", "Kurs über der 200-Tage-Linie, die Linie fällt aber noch: "
+                 "der Abwärtstrend läuft aus, ein neuer Aufwärtstrend ist nicht bestätigt"),
+    2: ("Aufwärts", "Kurs über der steigenden 200-Tage-Linie: intakter Aufwärtstrend, "
+                    "die einzige handelbare Phase im Regelwerk"),
+    3: ("Gipfel", "Kurs unter der 200-Tage-Linie, die Linie steigt aber noch: "
+                  "der Aufwärtstrend bricht, eine Abwärtsphase ist nicht bestätigt"),
+    4: ("Abwärts", "Kurs unter der fallenden 200-Tage-Linie: intakter Abwärtstrend"),
+}
+
+
+def phase(k: dict) -> dict:
+    """Trendphase nach Weinstein, vereinfacht auf zwei Fragen:
+    Liegt der Kurs ueber der 200-Tage-Linie? Steigt die Linie (20 Tage)?
+
+                     Linie steigt     Linie faellt
+    Kurs darueber    2 Aufwaerts      1 Boden
+    Kurs darunter    3 Gipfel         4 Abwaerts
+
+    Phase 2 ist exakt das Trend-Gate des Regelwerks (Stage 2, keine zweite Definition)."""
+    ueber = k["kurs"] > k["sma200"]
+    steigt = k["sma200"] > k["sma200_vor"]
+    nr = (2 if steigt else 1) if ueber else (3 if steigt else 4)
+    name, text = PHASEN[nr]
+    return {"nr": nr, "name": name, "text": text,
+            "steigung_200": round((k["sma200"] / k["sma200_vor"] - 1) * 100, 2),
+            "abstand_200": round((k["kurs"] / k["sma200"] - 1) * 100, 1)}
+
+
+def staerke(s: dict) -> tuple[float, int, list[str]]:
+    """Staerke 0-10 aus den fuenf Saeulen. Saeulen ohne Daten werden nicht
+    geschaetzt, sondern herausgenommen; die uebrigen Gewichte werden hochgerechnet.
+    Rueckgabe: (genauer Wert 0-10 fuer die Sortierung, gerundeter Wert, fehlende Saeulen)."""
     teile = [(GEWICHTE[n], v) for n, v in s.items() if v is not None]
     fehlend = [n for n, v in s.items() if v is None]
-    gesamt = sum(w * v for w, v in teile) / sum(w for w, _ in teile) * 100
-    return round(gesamt, 1), fehlend
-
-
-def score_stufe(score: float) -> str:
-    if score >= 75:
-        return "stark"
-    if score >= 60:
-        return "solide"
-    if score >= 45:
-        return "neutral"
-    return "schwach"
+    genau = sum(w * v for w, v in teile) / sum(w for w, _ in teile) * 10
+    return round(genau, 2), int(round(genau)), fehlend
 
 
 @dataclass
@@ -103,17 +127,21 @@ class Gate:
         return {"name": self.name, "status": self.status, "detail": self.detail}
 
 
+def _de(x: float, n: int = 2) -> str:
+    return f"{x:,.{n}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 def gates(k: dict, regeln, stamm, regime: dict | None, heute: pd.Timestamp) -> list[Gate]:
     g = []
-    stage2 = k["kurs"] > k["sma200"] and k["sma200"] > k["sma200_vor"]
-    g.append(Gate("Stage 2", "ok" if stage2 else "nein",
-                  f"Kurs {k['kurs']:.2f} {'>' if k['kurs'] > k['sma200'] else '<'} SMA200 {k['sma200']:.2f}, "
-                  f"SMA200 {'steigend' if k['sma200'] > k['sma200_vor'] else 'fallend'}"))
+    ph = phase(k)
+    g.append(Gate("Phase 2 (Aufwärts, Stage 2)", "ok" if ph["nr"] == 2 else "nein",
+                  f"Kurs {_de(k['kurs'], 2)} {'>' if k['kurs'] > k['sma200'] else '<'} SMA200 {_de(k['sma200'], 2)}, "
+                  f"SMA200 {'steigend' if k['sma200'] > k['sma200_vor'] else 'fallend'} → Phase {ph['nr']} ({ph['name']})"))
 
     ueber = k["kurs"] > k["trigger"]
     g.append(Gate("Auslöser (Schluss über 15-Tage-Hoch)", "ok" if ueber else "nein",
-                  f"Schluss {k['kurs']:.2f} vs. Marke {k['trigger']:.2f}"
-                  + ("" if ueber else f" (fehlen {(k['trigger'] - k['kurs']) / k['atr14']:.1f} x ATR)")))
+                  f"Schluss {_de(k['kurs'], 2)} vs. Marke {_de(k['trigger'], 2)}"
+                  + ("" if ueber else f" (fehlen {_de((k['trigger'] - k['kurs']) / k['atr14'], 1)} x ATR)")))
 
     vq = k["vol_quote"]
     g.append(Gate("Volumen-Gate (>= 100 % vom 28-Tage-Schnitt)",
@@ -134,8 +162,8 @@ def gates(k: dict, regeln, stamm, regime: dict | None, heute: pd.Timestamp) -> l
         g.append(Gate("Markt-Regime (Gate 0)", "offen", "kein Index geladen"))
     else:
         g.append(Gate("Markt-Regime (Gate 0)", "ok" if regime["gruen"] else "nein",
-                      f"{regime.get('index', 'Index')}: EMA10 {regime['ema_kurz']:.1f} "
-                      f"{'>' if regime['gruen'] else '<'} EMA20 {regime['ema_lang']:.1f}"))
+                      f"{regime.get('index', 'Index')}: EMA10 {_de(regime['ema_kurz'], 1)} "
+                      f"{'>' if regime['gruen'] else '<'} EMA20 {_de(regime['ema_lang'], 1)}"))
     return g
 
 
@@ -143,8 +171,8 @@ def setup_status(gs: list[Gate]) -> tuple[str, str]:
     """Verdichtet die Gates zu einem Status. Bewusst keine Worte wie
     'kaufen' oder 'verkaufen': das Werkzeug beschreibt, der Mensch entscheidet."""
     s = {x.name.split(" (")[0]: x.status for x in gs}
-    if s.get("Stage 2") != "ok":
-        return "kein_setup", "Kein Setup: kein intakter Aufwärtstrend"
+    if s.get("Phase 2") != "ok":
+        return "kein_setup", "Kein Setup: nicht in Phase 2 (Aufwärts)"
     if s.get("Auslöser") != "ok":
         return "beobachten", "Beobachten: Trend intakt, Auslöser noch nicht erreicht"
     if s.get("Volumen-Gate") != "ok":

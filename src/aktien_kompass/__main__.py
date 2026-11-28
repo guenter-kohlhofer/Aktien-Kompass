@@ -34,7 +34,7 @@ def _offenlegung(args):
 
 
 def _tabelle(erg: list[dict]) -> str:
-    z = [f"{'Wert':10} {'Score':>5}  {'Status':40} {'Einstieg':>10} {'Stop':>10} {'Stück':>6} {'Einsatz €':>10}",
+    z = [f"{'Wert':10} {'Phase':12} {'Stärke':>6}  {'Status':40} {'Einstieg':>10} {'Stop':>10} {'Stück':>6} {'Einsatz €':>10}",
          "-" * 100]
     for e in erg:
         if "fehler" in e:
@@ -42,7 +42,7 @@ def _tabelle(erg: list[dict]) -> str:
             continue
         v = e["einstieg"][0]
         p = v["position"]
-        z.append(f"{e['ticker']:10} {e['score']:>5.0f}  {e['status_text'][:40]:40} {v['einstieg']:>10.2f} "
+        z.append(f"{e['ticker']:10} {str(e['phase']['nr']) + ' ' + e['phase']['name']:12} {e['staerke']:>4}/10  {e['status_text'][:40]:40} {v['einstieg']:>10.2f} "
                  f"{v['stop']:>10.2f} {p['stueck']:>6} {p['einsatz_eur']:>10.0f}")
     return "\n".join(z)
 

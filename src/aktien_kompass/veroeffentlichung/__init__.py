@@ -36,7 +36,7 @@ def fruehere(protokoll: str, ticker: str, heute: date) -> list[str]:
             e = json.loads(z)
             d = date.fromisoformat(e["datum"])
             if e["ticker"] == ticker and 0 <= (heute - d).days <= 365:
-                out.append(f"{d:%d.%m.%Y} (Score {e['score']}, {e['status']})")
+                out.append(f"{d:%d.%m.%Y} (Phase {e['phase']}, Stärke {e['staerke']}, {e['status']})")
     return out
 
 
@@ -102,7 +102,8 @@ def protokollieren(a: dict, protokoll: str, jetzt: datetime | None = None) -> No
     jetzt = jetzt or datetime.now()
     with open(protokoll, "a", encoding="utf-8") as f:
         f.write(json.dumps({"datum": jetzt.date().isoformat(), "zeit": jetzt.strftime("%H:%M"),
-                            "ticker": a["ticker"], "score": a["score"], "status": a["status"]},
+                            "ticker": a["ticker"], "phase": a["phase"]["nr"], "staerke": a["staerke"],
+                            "status": a["status"]},
                            ensure_ascii=False) + "\n")
 
 

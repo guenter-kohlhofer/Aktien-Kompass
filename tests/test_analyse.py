@@ -22,7 +22,7 @@ def test_atr_konstante_spanne():
 def test_ausbruch_wird_erkannt(quelle):
     a = analysiere("AUF", quelle, benchmark="MARKT", regime_index="MARKT")
     gates = {g["name"].split(" (")[0]: g["status"] for g in a["gates"]}
-    assert gates["Stage 2"] == "ok"
+    assert gates["Phase 2"] == "ok"
     assert gates["Auslöser"] == "ok"
     assert gates["Volumen-Gate"] == "ok"
     assert a["status"] in ("aktiv", "aktiv_pruefen", "gesperrt")
@@ -31,7 +31,27 @@ def test_ausbruch_wird_erkannt(quelle):
 def test_abwaertstrend_kein_setup(quelle):
     a = analysiere("AB", quelle, benchmark="MARKT", regime_index="MARKT")
     assert a["status"] == "kein_setup"
-    assert a["score"] < 50
+    assert a["phase"]["nr"] == 4
+    assert a["staerke"] < 5
+
+
+def test_phase_2_ist_genau_das_stage2_gate(quelle):
+    a = analysiere("AUF", quelle, benchmark="MARKT", regime_index="MARKT")
+    stage2 = {g["name"].split(" (")[0]: g["status"] for g in a["gates"]}["Phase 2"]
+    assert a["phase"]["nr"] == 2 and stage2 == "ok"
+    assert a["chart"]["phase"][-1] == a["phase"]["nr"]
+    assert 0 <= a["staerke"] <= 10
+
+
+def test_phasen_matrix():
+    from aktien_kompass.bewertung import phase
+    def k(kurs, s200, vor):
+        return {"kurs": kurs, "sma200": s200, "sma200_vor": vor}
+    assert phase(k(110, 100, 99))["nr"] == 2   # darueber, steigt
+    assert phase(k(110, 100, 101))["nr"] == 1  # darueber, faellt
+    assert phase(k(90, 100, 99))["nr"] == 3    # darunter, steigt
+    assert phase(k(90, 100, 101))["nr"] == 4   # darunter, faellt
+    assert phase(k(90, 100, 101))["name"] == "Abwärts"
 
 
 def test_fundament_fehlt_wird_nicht_geschaetzt(quelle):

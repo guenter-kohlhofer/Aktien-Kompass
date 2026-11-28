@@ -67,11 +67,33 @@ def _hintergrund(a: dict, foto: str | None) -> Image.Image:
     return Image.composite(schwarz, img, maske.resize((B, H)))
 
 
-def _bogen(d: ImageDraw.ImageDraw, mitte, r, wert):
-    x, y = mitte
-    box = (x - r, y - r, x + r, y + r)
-    d.arc(box, 135, 405, fill=(60, 63, 70), width=26)
-    d.arc(box, 135, 135 + 270 * max(0.0, min(1.0, wert / 100)), fill=KORALLE, width=26)
+PHASEN_NAMEN = {1: "Boden", 2: "Aufwärts", 3: "Gipfel", 4: "Abwärts"}
+
+
+def _phasen(d: ImageDraw.ImageDraw, y: int, aktiv: int):
+    """Vier Felder 1-4 nebeneinander, die aktuelle Phase in Koralle."""
+    links, rechts, luecke = 70, B - 70, 16
+    breite = (rechts - links - 3 * luecke) / 4
+    for i in range(1, 5):
+        x0 = links + (i - 1) * (breite + luecke)
+        an = i == aktiv
+        d.rounded_rectangle((x0, y, x0 + breite, y + 150), radius=18,
+                            fill=KORALLE if an else (34, 37, 43),
+                            outline=None if an else (58, 62, 70), width=2)
+        farbe = (20, 20, 22) if an else GRAU
+        d.text((x0 + breite / 2, y + 60), str(i), font=schrift("fett", 72), fill=farbe, anchor="mm")
+        d.text((x0 + breite / 2, y + 120), PHASEN_NAMEN[i], font=schrift("fett" if an else "normal", 30),
+               fill=farbe, anchor="mm")
+
+
+def _staerke(d: ImageDraw.ImageDraw, y: int, wert: int):
+    """Zehn Balken, so viele gefuellt wie die Staerke."""
+    links, rechts, luecke = 70, B - 70, 10
+    breite = (rechts - links - 9 * luecke) / 10
+    for i in range(10):
+        x0 = links + i * (breite + luecke)
+        d.rounded_rectangle((x0, y, x0 + breite, y + 34), radius=8,
+                            fill=KORALLE if i < wert else (52, 56, 64))
 
 
 def grafik(a: dict, pfad: str, kanal: str = "Aktien-Kompass", foto: str | None = None) -> str:
@@ -85,14 +107,16 @@ def grafik(a: dict, pfad: str, kanal: str = "Aktien-Kompass", foto: str | None =
     d.text((70, 190), a["name"], font=schrift("fett", 76 if len(a["name"]) < 18 else 58), fill=TEXT)
     d.text((70, 285), a["ticker"], font=schrift("normal", 36), fill=GRAU)
 
-    _bogen(d, (B // 2, 560), 170, a["score"])
-    d.text((B // 2, 545), str(round(a["score"])), font=schrift("fett", 140), fill=TEXT, anchor="mm")
-    d.text((B // 2, 650), "SCORE / 100", font=schrift("normal", 28), fill=GRAU, anchor="mm")
+    d.text((70, 385), "TRENDPHASE", font=schrift("fett", 28), fill=GRAU)
+    _phasen(d, 430, a["phase"]["nr"])
+    d.text((70, 625), "STÄRKE", font=schrift("fett", 28), fill=GRAU)
+    d.text((B - 70, 640), f"{a['staerke']} / 10", font=schrift("fett", 44), fill=TEXT, anchor="rm")
+    _staerke(d, 675, a["staerke"])
 
     status = {"aktiv": "Auslöser aktiv", "aktiv_pruefen": "Auslöser aktiv", "gesperrt": "Auslöser, gesperrt",
               "ohne_volumen": "Ausbruch ohne Volumen", "beobachten": "Trend intakt · beobachten",
               "kein_setup": "Kein Aufwärtstrend"}.get(a["status"], a["status"])
-    d.text((B // 2, 790), status, font=schrift("fett", 44), fill=KORALLE, anchor="mm")
+    d.text((B // 2, 800), status, font=schrift("fett", 44), fill=KORALLE, anchor="mm")
 
     sz = a["szenarien"]
     y = 880
