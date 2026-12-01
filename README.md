@@ -1,5 +1,9 @@
 # Aktien-Kompass
 
+[![tests](https://github.com/guenter-kohlhofer/Aktien-Kompass/actions/workflows/tests.yml/badge.svg)](https://github.com/guenter-kohlhofer/Aktien-Kompass/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![Lizenz](https://img.shields.io/badge/Lizenz-MIT-555)
+
 **Regelbasierte Aktienbewertung mit Risiko-Rechner, Einstiegsvarianten, Szenarien und einer
 geprüften Veröffentlichungs-Pipeline für Social Media.**
 
@@ -7,6 +11,12 @@ Ein Lauf bewertet eine Watchlist, zeigt für jede Aktie, was das Regelwerk erlau
 kostet, wenn es schiefgeht, und erzeugt auf Wunsch fertige Beiträge für Facebook, Instagram,
 X und LinkedIn. Jeder Beitrag läuft vorher durch eine automatische Prüfung der
 EU-Offenlegungspflichten. **Gepostet wird nie automatisch.**
+
+**▶ [Live-Demo des Dashboards](https://guenter-kohlhofer.github.io/Aktien-Kompass/docs/demo/dashboard.html)**
+(Demo-Daten bis 02.10.2026, läuft im Browser ohne Installation)
+
+> ⚠️ **Keine Anlageberatung.** Ein privates Lern- und Portfolio-Projekt. Das Werkzeug beschreibt,
+> was ein Regelwerk sagt; es empfiehlt nichts und postet nichts. Entscheidungen trifft ein Mensch.
 
 ![Dashboard](docs/bilder/dashboard.png)
 
