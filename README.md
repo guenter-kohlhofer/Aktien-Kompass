@@ -208,7 +208,9 @@ liegt bei der handelnden Person.
 ## Autor
 
 Günter Kohlhofer, Graz. IT-Techniker mit rund zehn Jahren Praxis, Schwerpunkt
-KI-gestützte Automatisierung. Verwandtes Projekt:
+KI-gestützte Automatisierung. Regeln, Ziele, Grenzen und Prüfung stammen von mir; den Code
+hat Claude geschrieben (Vibe Coding). Alle Zahlen rechnet ausschließlich Python, kein Sprachmodell.
+Verwandtes Projekt:
 [ai-trading-workbench](https://github.com/guenter-kohlhofer/ai-trading-workbench).
 
 MIT-Lizenz, siehe [LICENSE](LICENSE).
